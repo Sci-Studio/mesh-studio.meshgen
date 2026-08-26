@@ -16,8 +16,10 @@ namespace geometry {
     class Mesh {
       public:
         std::vector<Point> points;
-        std::vector<Triangle> triangles;
-        std::vector<Edge> constraints() const;
+        std::vector<Triangle>& triangles();
+        const std::vector<Triangle>& triangles() const;
+        std::vector<Edge>& constraints();
+        const std::vector<Edge>& constraints() const;
 
         void clear();
         bool allTrianglesCcw();
@@ -30,6 +32,7 @@ namespace geometry {
 
       private:
         std::vector<Edge> mConstraints;
+        std::vector<Triangle> mTriangles;
     };
 
 } // namespace geometry

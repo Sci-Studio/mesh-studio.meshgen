@@ -34,7 +34,7 @@ namespace writer {
             << "width=\"800\" height=\"800\">\n";
 
         out << "  <g stroke=\"#bbb\" stroke-width=\"0.1\" fill=\"none\">\n";
-        for (auto triangle : mesh.triangles) {
+        for (auto triangle : mesh.triangles()) {
             const geometry::Point& a = mesh.points[triangle.vertices[0]];
             const geometry::Point& b = mesh.points[triangle.vertices[1]];
             const geometry::Point& c = mesh.points[triangle.vertices[2]];

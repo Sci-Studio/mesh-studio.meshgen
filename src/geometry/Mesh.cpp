@@ -1,6 +1,7 @@
 #include "geometry/Mesh.hpp"
 #include "geometry/Predicates.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -8,13 +9,13 @@ namespace geometry {
 
     void Mesh::clear() {
         points.clear();
-        triangles.clear();
+        mTriangles.clear();
         mConstraints.clear();
     }
 
     bool Mesh::allTrianglesCcw() {
-        for (size_t i = 0; i < this->triangles.size(); ++i) {
-            const Triangle& t = this->triangles[i];
+        for (size_t i = 0; i < mTriangles.size(); ++i) {
+            const Triangle& t = mTriangles[i];
             const Point& a = this->points[t.vertices[0]];
             const Point& b = this->points[t.vertices[1]];
             const Point& c = this->points[t.vertices[2]];
@@ -27,8 +28,8 @@ namespace geometry {
 
     bool Mesh::isDelaunay() {
         const int n = static_cast<int>(this->points.size());
-        for (size_t ti = 0; ti < this->triangles.size(); ++ti) {
-            const Triangle& t = this->triangles[ti];
+        for (size_t ti = 0; ti < mTriangles.size(); ++ti) {
+            const Triangle& t = mTriangles[ti];
             const Point& a = this->points[t.vertices[0]];
             const Point& b = this->points[t.vertices[1]];
             const Point& c = this->points[t.vertices[2]];
@@ -99,7 +100,19 @@ namespace geometry {
         return box;
     }
 
-    std::vector<Edge> Mesh::constraints() const {
-        return this->mConstraints;
+    std::vector<Edge>& Mesh::constraints() {
+        return mConstraints;
+    }
+
+    const std::vector<Edge>& Mesh::constraints() const {
+        return mConstraints;
+    }
+
+    std::vector<Triangle>& Mesh::triangles() {
+        return mTriangles;
+    }
+
+    const std::vector<Triangle>& Mesh::triangles() const {
+        return mTriangles;
     }
 } // namespace geometry
