@@ -21,6 +21,7 @@ namespace geometry {
         const std::vector<Triangle>& triangles() const;
         std::vector<Edge>& constraints();
         const std::vector<Edge>& constraints() const;
+        std::vector<Point> pointsReal() const;
 
         void clear();
         bool allTrianglesCcw();
@@ -29,6 +30,7 @@ namespace geometry {
         int addUnique(const Point& point);
         void addConstraintEdge(int i0, int i1);
         void addPolylineConstraints(const std::vector<Point>& polyline, bool closed);
+        std::vector<Point> pointsWithoutSymbolic() const;
         BoundingBox getboundingBox() const;
 
       private:

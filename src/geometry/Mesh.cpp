@@ -84,6 +84,17 @@ namespace geometry {
         }
     }
 
+    std::vector<Point> Mesh::pointsReal() const {
+        std::vector<Point> filteredPoints;
+        filteredPoints.reserve(mPoints.size());
+        for (const auto& point : mPoints) {
+            if (!point.isSymbolic()) {
+                filteredPoints.push_back(point);
+            }
+        }
+        return filteredPoints;
+    }
+
     BoundingBox Mesh::getboundingBox() const {
         if (mPoints.empty()) {
             throw std::invalid_argument("Point vector is empty");
