@@ -9,7 +9,7 @@ namespace geometry {
     void Mesh::clear() {
         points.clear();
         triangles.clear();
-        constraints.clear();
+        mConstraints.clear();
     }
 
     bool Mesh::allTrianglesCcw() {
@@ -62,7 +62,7 @@ namespace geometry {
 
     void Mesh::addConstraintEdge(int i0, int i1) {
         if (i0 != i1) {
-            constraints.push_back(Edge(i0, i1));
+            mConstraints.push_back(Edge(i0, i1));
         }
     }
 
@@ -97,5 +97,9 @@ namespace geometry {
             box.maxY = std::max(box.maxY, p.y);
         }
         return box;
+    }
+
+    std::vector<Edge> Mesh::constraints() const {
+        return this->mConstraints;
     }
 } // namespace geometry

@@ -17,7 +17,7 @@ namespace geometry {
       public:
         std::vector<Point> points;
         std::vector<Triangle> triangles;
-        std::vector<Edge> constraints;
+        std::vector<Edge> constraints() const;
 
         void clear();
         bool allTrianglesCcw();
@@ -27,6 +27,9 @@ namespace geometry {
         void addConstraintEdge(int i0, int i1);
         void addPolylineConstraints(const std::vector<Point>& polyline, bool closed);
         BoundingBox getboundingBox() const;
+
+      private:
+        std::vector<Edge> mConstraints;
     };
 
 } // namespace geometry

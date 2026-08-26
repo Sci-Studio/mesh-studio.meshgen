@@ -44,7 +44,7 @@ namespace writer {
         out << "  </g>\n";
 
         out << "  <g stroke=\"#db3c1d\" stroke-width=\"0.2\" fill=\"none\">\n";
-        for (auto edge : mesh.constraints) {
+        for (auto edge : mesh.constraints()) {
             if (edge.a < 0 || edge.b < 0 || edge.a >= static_cast<int>(mesh.points.size()) ||
                 edge.b >= static_cast<int>(mesh.points.size())) {
                 continue;

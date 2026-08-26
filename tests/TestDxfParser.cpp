@@ -42,10 +42,10 @@ TEST(ParseDFXFile, LineEntitiesPopulateConstraintEdges) {
 
     // Axis-aligned rectangle: 4 unique corners, 4 LINE constraints
     EXPECT_EQ(mesh.points.size(), 4u);
-    EXPECT_EQ(mesh.constraints.size(), 4u);
+    EXPECT_EQ(mesh.constraints().size(), 4u);
 
     const int n = static_cast<int>(mesh.points.size());
-    for (const Edge& e : mesh.constraints) {
+    for (const Edge& e : mesh.constraints()) {
         EXPECT_GE(e.a, 0);
         EXPECT_GE(e.b, 0);
         EXPECT_LT(e.a, n);
@@ -72,7 +72,7 @@ TEST(ParseDFXFile, HingeLoadsArcAndSplineConstraints) {
 
     // LINE-only load was 16 points / 12 edges; ARC samples + SPLINE controls add more
     EXPECT_GT(mesh.points.size(), 16u);
-    EXPECT_GT(mesh.constraints.size(), 12u);
+    EXPECT_GT(mesh.constraints().size(), 12u);
 
     // ARC (40,15) r=10, 0°→90° → endpoint (50,15)
     EXPECT_TRUE(hasPointNear(mesh.points, 50.0, 15.0));
