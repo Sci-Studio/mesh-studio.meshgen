@@ -26,7 +26,7 @@ int generateMesh(const char* inputPath) {
         return 1;
     }
 
-    std::cout << "Loaded " << mesh.points.size() << " points, " << mesh.constraints.size()
+    std::cout << "Loaded " << mesh.points().size() << " points, " << mesh.constraints().size()
               << " constraint edges from " << inputPath << "\n";
 
     if (!triangulate(mesh)) {
@@ -34,11 +34,12 @@ int generateMesh(const char* inputPath) {
         return 2;
     }
 
-    std::cout << "Triangles: " << mesh.triangles.size() << "\n";
-    for (size_t i = 0; i < mesh.triangles.size(); ++i) {
-        const Triangle& t = mesh.triangles[i];
+    std::cout << "Triangles: " << mesh.triangles().size() << "\n";
+    size_t i = 0;
+    for (const auto& t : mesh.triangles()) {
         std::cout << "  [" << i << "] (" << t.vertices[0] << ", " << t.vertices[1] << ", "
                   << t.vertices[2] << ")\n";
+        ++i;
     }
 
     if (!mesh.allTrianglesCcw()) {

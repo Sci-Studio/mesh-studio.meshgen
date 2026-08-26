@@ -66,7 +66,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # CLI executable that links against the shared library
 add_executable(meshgen src/Main.cpp)
 add_executable(meshgen_tests
-  tests/TestUtils.cpp
   tests/TestDxfParser.cpp
 )
 

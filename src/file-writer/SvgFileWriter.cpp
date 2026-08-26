@@ -1,5 +1,4 @@
 #include "file-writer/SvgFileWriter.hpp"
-#include "geometry/GeometryUtils.hpp"
 #include "geometry/Mesh.hpp"
 
 #include <fstream>
@@ -7,11 +6,15 @@
 namespace writer {
 
     bool SvgFileWriter::saveMeshToOutputFile(const geometry::Mesh& mesh) {
-        if (mesh.points.empty()) {
+        const auto& points = mesh.points();
+        const auto& triangles = mesh.triangles();
+        const auto& constraints = mesh.constraints();
+
+        if (points.empty()) {
             return false;
         }
 
-        geometry::BoundingBox box = getboundingBox(mesh.points);
+        geometry::BoundingBox box = mesh.getboundingBox();
 
         const double pad = 0.05 * std::max(box.maxX - box.minX, box.maxY - box.minY);
         const double usePad = (pad > 0.0) ? pad : 0.1;
@@ -35,23 +38,23 @@ namespace writer {
             << "width=\"800\" height=\"800\">\n";
 
         out << "  <g stroke=\"#bbb\" stroke-width=\"0.1\" fill=\"none\">\n";
-        for (auto triangle : mesh.triangles) {
-            const geometry::Point& a = mesh.points[triangle.vertices[0]];
-            const geometry::Point& b = mesh.points[triangle.vertices[1]];
-            const geometry::Point& c = mesh.points[triangle.vertices[2]];
+        for (const auto& triangle : triangles) {
+            const geometry::Point& a = points[triangle.vertices[0]];
+            const geometry::Point& b = points[triangle.vertices[1]];
+            const geometry::Point& c = points[triangle.vertices[2]];
             out << "    <polygon points=\"" << a.x << "," << a.y << " " << b.x << "," << b.y << " "
                 << c.x << "," << c.y << "\" />\n";
         }
         out << "  </g>\n";
 
         out << "  <g stroke=\"#db3c1d\" stroke-width=\"0.2\" fill=\"none\">\n";
-        for (auto edge : mesh.constraints) {
-            if (edge.a < 0 || edge.b < 0 || edge.a >= static_cast<int>(mesh.points.size()) ||
-                edge.b >= static_cast<int>(mesh.points.size())) {
+        for (const auto& edge : constraints) {
+            if (edge.a < 0 || edge.b < 0 || edge.a >= static_cast<int>(points.size()) ||
+                edge.b >= static_cast<int>(points.size())) {
                 continue;
             }
-            const geometry::Point& a = mesh.points[edge.a];
-            const geometry::Point& b = mesh.points[edge.b];
+            const geometry::Point& a = points[edge.a];
+            const geometry::Point& b = points[edge.b];
             out << "    <polygon points=\"" << a.x << "," << a.y << " " << b.x << "," << b.y
                 << "\" />\n";
         }
@@ -61,7 +64,7 @@ namespace writer {
         // const double r = 0.015 * std::max(width, height);
         const double r = 0.2;
 
-        for (auto point : mesh.points) {
+        for (const auto& point : points) {
             out << "    <circle cx=\"" << point.x << "\" cy=\"" << point.y << "\" r=\"" << r
                 << "\" />\n";
         }

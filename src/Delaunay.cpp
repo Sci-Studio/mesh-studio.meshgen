@@ -16,9 +16,11 @@ EdgeKey undirectedEdge(int a, int b) {
 }
 
 bool triangulate(Mesh& mesh) {
-    mesh.triangles.clear();
+    auto& points = mesh.points();
+    auto& triangles = mesh.triangles();
+    triangles.clear();
 
-    const int n = static_cast<int>(mesh.points.size());
+    const int n = static_cast<int>(points.size());
     if (n < static_cast<int>(Triangle::kVertexCount)) {
         return false;
     }
@@ -27,34 +29,34 @@ bool triangulate(Mesh& mesh) {
     // with p_{-1} and p_{-2} (no large finite coordinates).
     int p0 = 0;
     for (int i = 1; i < n; ++i) {
-        if (lexographicGreater(mesh.points[i], mesh.points[p0])) {
+        if (lexographicGreater(points[i], points[p0])) {
             p0 = i;
         }
     }
 
     const int m1 = n;     // array index of p_{-1}
     const int m2 = n + 1; // array index of p_{-2}
-    mesh.points.emplace_back(Point{0.0, 0.0, PointType::MINUS1, -1});
-    mesh.points.emplace_back(Point{0.0, 0.0, PointType::MINUS2, -2});
+    points.emplace_back(Point{0.0, 0.0, PointType::MINUS1, -1});
+    points.emplace_back(Point{0.0, 0.0, PointType::MINUS2, -2});
 
     // orient(p0, p_{-2}, p_{-1}) > 0 → CCW seed triangle
-    mesh.triangles.push_back(Triangle(p0, m2, m1));
+    triangles.push_back(Triangle(p0, m2, m1));
 
     for (int pi = 0; pi < n; ++pi) {
         if (pi == p0) {
             continue; // already a vertex of the seed triangle
         }
 
-        const Point& p = mesh.points[pi];
+        const Point& p = points[pi];
 
         std::vector<int> bad;
-        bad.reserve(mesh.triangles.size());
+        bad.reserve(triangles.size());
 
-        for (int ti = 0; ti < static_cast<int>(mesh.triangles.size()); ++ti) {
-            const Triangle& t = mesh.triangles[ti];
-            const Point& a = mesh.points[t.vertices[0]];
-            const Point& b = mesh.points[t.vertices[1]];
-            const Point& c = mesh.points[t.vertices[2]];
+        for (int ti = 0; ti < static_cast<int>(triangles.size()); ++ti) {
+            const Triangle& t = triangles[ti];
+            const Point& a = points[t.vertices[0]];
+            const Point& b = points[t.vertices[1]];
+            const Point& c = points[t.vertices[2]];
             if (inCircle(a, b, c, p) > 0.0) {
                 bad.push_back(ti);
             }
@@ -65,7 +67,7 @@ bool triangulate(Mesh& mesh) {
         std::map<EdgeKey, EdgeKey> directed;
 
         for (size_t bi = 0; bi < bad.size(); ++bi) {
-            const Triangle& t = mesh.triangles[bad[bi]];
+            const Triangle& t = triangles[bad[bi]];
             const int verts[Triangle::kVertexCount] = {t.vertices[0], t.vertices[1], t.vertices[2]};
             for (unsigned int e = 0; e < Triangle::kVertexCount; ++e) {
                 const int a = verts[e];
@@ -85,36 +87,35 @@ bool triangulate(Mesh& mesh) {
 
         std::sort(bad.begin(), bad.end());
         for (int i = static_cast<int>(bad.size()) - 1; i >= 0; --i) {
-            mesh.triangles.erase(mesh.triangles.begin() + bad[i]);
+            triangles.erase(triangles.begin() + bad[i]);
         }
 
         for (size_t ei = 0; ei < boundary.size(); ++ei) {
             int a = boundary[ei].first;
             int b = boundary[ei].second;
-            if (orient2D(mesh.points[a], mesh.points[b], p) <= 0.0) {
+            if (orient2D(points[a], points[b], p) <= 0.0) {
                 const int tmp = a;
                 a = b;
                 b = tmp;
             }
-            mesh.triangles.push_back(Triangle(a, b, pi));
+            triangles.push_back(Triangle(a, b, pi));
         }
     }
 
     // Drop any triangle that still touches a symbolic vertex
     {
         std::vector<Triangle> kept;
-        kept.reserve(mesh.triangles.size());
-        for (size_t i = 0; i < mesh.triangles.size(); ++i) {
-            const Triangle& t = mesh.triangles[i];
+        kept.reserve(triangles.size());
+        for (const auto& t : triangles) {
             if (t.vertices[0] >= n || t.vertices[1] >= n || t.vertices[2] >= n) {
                 continue;
             }
             kept.push_back(t);
         }
-        mesh.triangles.swap(kept);
+        triangles.swap(kept);
     }
 
-    mesh.points.resize(n);
+    points.resize(n);
 
-    return !mesh.triangles.empty();
+    return !triangles.empty();
 }
