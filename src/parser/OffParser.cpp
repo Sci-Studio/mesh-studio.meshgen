@@ -35,7 +35,7 @@ bool OffParser::loadMesh(const char* path, Mesh& mesh) {
         return false;
     }
 
-    mesh.points.reserve(static_cast<size_t>(numberOfVertices));
+    mesh.points().reserve(static_cast<size_t>(numberOfVertices));
 
     for (int i = 0; i < numberOfVertices; i++) {
         double x = 0.0;
@@ -49,7 +49,7 @@ bool OffParser::loadMesh(const char* path, Mesh& mesh) {
         p.index = i;
         p.type = PointType::NORMAL;
 
-        mesh.points.push_back(p);
+        mesh.points().push_back(p);
     }
 
     inputFile.close();

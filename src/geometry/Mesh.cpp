@@ -8,7 +8,7 @@
 namespace geometry {
 
     void Mesh::clear() {
-        points.clear();
+        mPoints.clear();
         mTriangles.clear();
         mConstraints.clear();
     }
@@ -16,9 +16,9 @@ namespace geometry {
     bool Mesh::allTrianglesCcw() {
         for (size_t i = 0; i < mTriangles.size(); ++i) {
             const Triangle& t = mTriangles[i];
-            const Point& a = this->points[t.vertices[0]];
-            const Point& b = this->points[t.vertices[1]];
-            const Point& c = this->points[t.vertices[2]];
+            const Point& a = this->mPoints[t.vertices[0]];
+            const Point& b = this->mPoints[t.vertices[1]];
+            const Point& c = this->mPoints[t.vertices[2]];
             if (orient2D(a, b, c) <= 0.0) {
                 return false;
             }
@@ -27,17 +27,17 @@ namespace geometry {
     }
 
     bool Mesh::isDelaunay() {
-        const int n = static_cast<int>(this->points.size());
+        const int n = static_cast<int>(this->mPoints.size());
         for (size_t ti = 0; ti < mTriangles.size(); ++ti) {
             const Triangle& t = mTriangles[ti];
-            const Point& a = this->points[t.vertices[0]];
-            const Point& b = this->points[t.vertices[1]];
-            const Point& c = this->points[t.vertices[2]];
+            const Point& a = this->mPoints[t.vertices[0]];
+            const Point& b = this->mPoints[t.vertices[1]];
+            const Point& c = this->mPoints[t.vertices[2]];
             for (int pi = 0; pi < n; ++pi) {
                 if (pi == t.vertices[0] || pi == t.vertices[1] || pi == t.vertices[2]) {
                     continue;
                 }
-                if (inCircle(a, b, c, this->points[pi]) > 0.0) {
+                if (inCircle(a, b, c, this->mPoints[pi]) > 0.0) {
                     return false;
                 }
             }
@@ -48,7 +48,7 @@ namespace geometry {
     int Mesh::addUnique(const Point& point) {
         constexpr double eps = 1e-9;
 
-        for (auto existingPoint : points) {
+        for (auto existingPoint : mPoints) {
 
             if (std::abs(existingPoint.x - point.x) <= eps &&
                 std::abs(existingPoint.y - point.y) <= eps) {
@@ -56,8 +56,8 @@ namespace geometry {
             }
         }
         Point p = point;
-        p.index = static_cast<int>(points.size());
-        points.push_back(p);
+        p.index = static_cast<int>(mPoints.size());
+        mPoints.push_back(p);
         return p.index;
     }
 
@@ -85,19 +85,27 @@ namespace geometry {
     }
 
     BoundingBox Mesh::getboundingBox() const {
-        if (points.empty()) {
+        if (mPoints.empty()) {
             throw std::invalid_argument("Point vector is empty");
         }
 
-        BoundingBox box{points[0].x, points[0].x, points[0].y, points[0].y};
+        BoundingBox box{mPoints[0].x, mPoints[0].x, mPoints[0].y, mPoints[0].y};
 
-        for (const auto& p : points) {
+        for (const auto& p : mPoints) {
             box.minX = std::min(box.minX, p.x);
             box.maxX = std::max(box.maxX, p.x);
             box.minY = std::min(box.minY, p.y);
             box.maxY = std::max(box.maxY, p.y);
         }
         return box;
+    }
+
+    std::vector<Point>& Mesh::points() {
+        return mPoints;
+    }
+
+    const std::vector<Point>& Mesh::points() const {
+        return mPoints;
     }
 
     std::vector<Edge>& Mesh::constraints() {

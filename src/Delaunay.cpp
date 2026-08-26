@@ -16,10 +16,11 @@ EdgeKey undirectedEdge(int a, int b) {
 }
 
 bool triangulate(Mesh& mesh) {
+    auto& points = mesh.points();
     auto& triangles = mesh.triangles();
     triangles.clear();
 
-    const int n = static_cast<int>(mesh.points.size());
+    const int n = static_cast<int>(points.size());
     if (n < static_cast<int>(Triangle::kVertexCount)) {
         return false;
     }
@@ -28,15 +29,15 @@ bool triangulate(Mesh& mesh) {
     // with p_{-1} and p_{-2} (no large finite coordinates).
     int p0 = 0;
     for (int i = 1; i < n; ++i) {
-        if (lexographicGreater(mesh.points[i], mesh.points[p0])) {
+        if (lexographicGreater(points[i], points[p0])) {
             p0 = i;
         }
     }
 
     const int m1 = n;     // array index of p_{-1}
     const int m2 = n + 1; // array index of p_{-2}
-    mesh.points.emplace_back(Point{0.0, 0.0, PointType::MINUS1, -1});
-    mesh.points.emplace_back(Point{0.0, 0.0, PointType::MINUS2, -2});
+    points.emplace_back(Point{0.0, 0.0, PointType::MINUS1, -1});
+    points.emplace_back(Point{0.0, 0.0, PointType::MINUS2, -2});
 
     // orient(p0, p_{-2}, p_{-1}) > 0 → CCW seed triangle
     triangles.push_back(Triangle(p0, m2, m1));
@@ -46,16 +47,16 @@ bool triangulate(Mesh& mesh) {
             continue; // already a vertex of the seed triangle
         }
 
-        const Point& p = mesh.points[pi];
+        const Point& p = points[pi];
 
         std::vector<int> bad;
         bad.reserve(triangles.size());
 
         for (int ti = 0; ti < static_cast<int>(triangles.size()); ++ti) {
             const Triangle& t = triangles[ti];
-            const Point& a = mesh.points[t.vertices[0]];
-            const Point& b = mesh.points[t.vertices[1]];
-            const Point& c = mesh.points[t.vertices[2]];
+            const Point& a = points[t.vertices[0]];
+            const Point& b = points[t.vertices[1]];
+            const Point& c = points[t.vertices[2]];
             if (inCircle(a, b, c, p) > 0.0) {
                 bad.push_back(ti);
             }
@@ -92,7 +93,7 @@ bool triangulate(Mesh& mesh) {
         for (size_t ei = 0; ei < boundary.size(); ++ei) {
             int a = boundary[ei].first;
             int b = boundary[ei].second;
-            if (orient2D(mesh.points[a], mesh.points[b], p) <= 0.0) {
+            if (orient2D(points[a], points[b], p) <= 0.0) {
                 const int tmp = a;
                 a = b;
                 b = tmp;
@@ -114,7 +115,7 @@ bool triangulate(Mesh& mesh) {
         triangles.swap(kept);
     }
 
-    mesh.points.resize(n);
+    points.resize(n);
 
     return !triangles.empty();
 }

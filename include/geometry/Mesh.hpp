@@ -15,7 +15,8 @@ namespace geometry {
 
     class Mesh {
       public:
-        std::vector<Point> points;
+        std::vector<Point>& points();
+        const std::vector<Point>& points() const;
         std::vector<Triangle>& triangles();
         const std::vector<Triangle>& triangles() const;
         std::vector<Edge>& constraints();
@@ -31,6 +32,7 @@ namespace geometry {
         BoundingBox getboundingBox() const;
 
       private:
+        std::vector<Point> mPoints;
         std::vector<Edge> mConstraints;
         std::vector<Triangle> mTriangles;
     };
