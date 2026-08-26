@@ -11,3 +11,4 @@ build*/
 # IDE / OS
 compile_commands.json
 .clangd
+.vscode/

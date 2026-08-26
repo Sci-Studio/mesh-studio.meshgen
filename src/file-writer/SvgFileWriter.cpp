@@ -1,5 +1,4 @@
 #include "file-writer/SvgFileWriter.hpp"
-#include "geometry/GeometryUtils.hpp"
 #include "geometry/Mesh.hpp"
 
 #include <fstream>
@@ -11,7 +10,7 @@ namespace writer {
             return false;
         }
 
-        geometry::BoundingBox box = getboundingBox(mesh.points);
+        geometry::BoundingBox box = mesh.getboundingBox();
 
         const double pad = 0.05 * std::max(box.maxX - box.minX, box.maxY - box.minY);
         const double usePad = (pad > 0.0) ? pad : 0.1;
