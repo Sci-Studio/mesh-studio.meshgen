@@ -1,2 +1,5 @@
 add_subdirectory(quill)
-add_subdirectory(google_test)
+
+if(MESHGEN_ENABLE_TESTING)
+  add_subdirectory(google_test)
+endif()
