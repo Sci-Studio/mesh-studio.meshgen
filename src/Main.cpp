@@ -1,8 +1,8 @@
 #include "MeshGen.hpp"
-#include "quill/LogMacros.h"
-#include "quill/SimpleSetup.h"
 
 #include <iostream>
+#include <quill/LogMacros.h>
+#include <quill/SimpleSetup.h>
 
 int main(int argc, char** argv) {
     if (argc < 2) {
