@@ -54,6 +54,7 @@ add_executable(MeshGenTests
   tests/TestDxfParser.cpp
 )
 
+target_link_libraries(MeshGen PRIVATE quill::quill)
 target_link_libraries(MeshGenCLI
  PRIVATE
  MeshGen
@@ -62,6 +63,7 @@ target_link_libraries(MeshGenTests
   PRIVATE
     MeshGen
     GTest::gtest_main
+    quill::quill
 )
 
 include(GoogleTest)

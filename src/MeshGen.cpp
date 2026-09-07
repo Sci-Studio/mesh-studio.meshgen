@@ -6,10 +6,16 @@
 
 #include <filesystem>
 #include <iostream>
+#include <quill/LogMacros.h>
+#include <quill/SimpleSetup.h>
 
 using namespace geometry;
 
 int generateMesh(const char* inputPath) {
+
+    auto* logger = quill::simple_logger();
+
+    LOG_INFO(logger, "Mesh Generation Started");
 
     const std::filesystem::path outputDirectory{"tmp"};
     std::filesystem::create_directories(outputDirectory);
