@@ -35,6 +35,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
     )
 endif()
 
+add_subdirectory(third_party)
+
 # Shared library -> libMeshGen.so
 add_library(MeshGen SHARED
   src/MeshGen.cpp
@@ -69,7 +71,7 @@ add_executable(meshgen_tests
   tests/TestDxfParser.cpp
 )
 
-target_link_libraries(meshgen PRIVATE MeshGen)
+target_link_libraries(meshgen PRIVATE MeshGen quill::quill)
 target_link_libraries(meshgen_tests
   PRIVATE
     MeshGen
