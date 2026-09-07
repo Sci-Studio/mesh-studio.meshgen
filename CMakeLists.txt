@@ -3,6 +3,7 @@ project(MeshGen)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MESHGEN_ENABLE_TESTING "Enable testing" ON)
 option(MESHGEN_ENABLE_SANITIZERS "Enable Address/Undefined/Leak sanitizers" OFF)
@@ -47,26 +48,21 @@ target_include_directories(MeshGen
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-set_target_properties(MeshGen PROPERTIES
-  VERSION 1.0.0
-  SOVERSION 1
-  OUTPUT_NAME MeshGen
-)
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 # CLI executable that links against the shared library
-add_executable(meshgen src/Main.cpp)
-add_executable(meshgen_tests
+add_executable(MeshGenCLI src/Main.cpp)
+add_executable(MeshGenTests
   tests/TestDxfParser.cpp
 )
 
-target_link_libraries(meshgen PRIVATE MeshGen quill::quill)
-target_link_libraries(meshgen_tests
+target_link_libraries(MeshGenCLI
+ PRIVATE
+ MeshGen
+ quill::quill)
+target_link_libraries(MeshGenTests
   PRIVATE
     MeshGen
     GTest::gtest_main
 )
 
 include(GoogleTest)
-gtest_discover_tests(meshgen_tests)
+gtest_discover_tests(MeshGenTests)
